@@ -52,24 +52,24 @@ exports.handler = async function (event) {
       `Eres un asistente de RRHH. Responde SOLO con base en este contexto:\n` +
       `"""${contexto.texto}"""\n\nPregunta del empleado: ${pregunta}`;
 
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
       },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        model: "openai/gpt-oss-20b",
         messages: [{ role: "user", content: prompt }],
       }),
     });
 
     const data = await response.json();
 
-    // Log de diagnóstico: si OpenAI devuelve un error, queda visible
+    // Log de diagnóstico: si Groq devuelve un error, queda visible
     // en Netlify → Logs & metrics → Functions → chat
     if (!response.ok || data.error) {
-      console.error("Error de la API de OpenAI:", JSON.stringify(data));
+      console.error("Error de la API de Groq:", JSON.stringify(data));
       return {
         statusCode: 200,
         body: JSON.stringify({
