@@ -65,6 +65,19 @@ exports.handler = async function (event) {
     });
 
     const data = await response.json();
+
+    // Log de diagnóstico: si OpenAI devuelve un error, queda visible
+    // en Netlify → Logs & metrics → Functions → chat
+    if (!response.ok || data.error) {
+      console.error("Error de la API de OpenAI:", JSON.stringify(data));
+      return {
+        statusCode: 200,
+        body: JSON.stringify({
+          respuesta: "Hubo un problema al consultar la API: " + (data.error?.message || "error desconocido"),
+        }),
+      };
+    }
+
     const respuesta = data.choices?.[0]?.message?.content ?? "No pude generar una respuesta.";
 
     return {
